@@ -787,7 +787,7 @@
                             <tr class="answer_tr" >
                                 <td>A</td>
                                 <td class="qna">
-                                    <div class="answer"">
+                                    <div class="answer">
                                         <p>
                                             <strong>채무자의 주소, 소득, 재산 등 조사는</strong>
                                         </p>
@@ -828,10 +828,10 @@
                     <!-- //파라미터 -->
                     <div class="paging">
                         <span id="pagingWrap">
-                            <a href="/lay1/bbs/S1T43C48/E/6/list.do?rows=10&amp;cpage=1" class="p_arrow01">
+                            <a class="p_arrow01" aria-disabled="true">
                                 <img src="https://www.childsupport.or.kr/images/article/prev01.gif" alt="처음 페이지로 이동">
                             </a>
-                            <a href="javascript:void(0);" class="on">1</a>
+                            <a class="on" aria-current="page">1</a>
                             <a href="/lay1/bbs/S1T43C48/E/6/list.do?rows=10&amp;cpage=2">2</a>
                             <a href="/lay1/bbs/S1T43C48/E/6/list.do?rows=10&amp;cpage=2" class="p_arrow02">
                                 <img src="https://www.childsupport.or.kr/images/article/next01.gif" alt="다음 페이지로 이동">
@@ -1055,5 +1055,33 @@
 </div>
 
 <script src="../../assets/js/common.js"></script>
+<script>
+document.querySelectorAll('.qna .question').forEach(function (question, index) {
+    var row = question.closest('tr').nextElementSibling;
+    if (!row || !row.classList.contains('answer_tr')) return;
+    row.id = 'faq-answer-' + (index + 1);
+    question.setAttribute('role', 'button');
+    question.setAttribute('aria-controls', row.id);
+
+    function setExpanded(expanded) {
+        row.style.display = expanded ? '' : 'none';
+        question.setAttribute('aria-expanded', String(expanded));
+        question.title = expanded ? '접기' : '펼치기';
+    }
+
+    setExpanded(row.style.display !== 'none');
+    row.querySelector('.answer').style.display = '';
+    question.addEventListener('click', function (event) {
+        event.preventDefault();
+        setExpanded(question.getAttribute('aria-expanded') !== 'true');
+    });
+    question.addEventListener('keydown', function (event) {
+        if (event.key === ' ') {
+            event.preventDefault();
+            question.click();
+        }
+    });
+});
+</script>
 </body>
 </html>

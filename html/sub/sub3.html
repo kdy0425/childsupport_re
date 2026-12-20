@@ -621,7 +621,7 @@
                     <!-- 현재 선택된 메뉴 a에 active 클래스 부여 -->
                     <ul class="tabmenu02">
                         <li class="first">
-                            <a href="board.do?sa=list&amp;bid=1" class="active">전체</a>
+                            <a href="board.do?sa=list&amp;bid=1" class="active" aria-current="true">전체</a>
                         </li>
                         <li class="">
                             <a href="board.do?sa=list&amp;bid=1&amp;val6S=1">공고</a>
@@ -683,7 +683,7 @@
                         </div>
                     </form>
                     <table class="list_style_1 list_style_1_mobile">
-                        <caption>게시판 목록으로 번호, 구분, 제목, 첨부파일, 등록일, 조회수를 제공하고 제목 링크를 통해 상세페이지로 이동합니다.</caption>
+                        <caption>공지사항 목록으로 번호, 구분, 제목, 첨부파일, 등록일, 조회수를 제공하고 제목 링크를 통해 상세페이지로 이동합니다.</caption>
                         <thead>
                             <tr>
                                 <th scope="col">번호</th>
@@ -811,10 +811,10 @@
                     <!-- //파라미터 -->
                     <div class="paging">
                         <span id="pagingWrap">
-                            <a href="/lay1/program/S1T27C28/front/board.do?sa=list&amp;bid=1&amp;sizePg=10&amp;pg=1" class="p_arrow01">
+                            <a class="p_arrow01" aria-disabled="true">
                                 <img src="https://www.childsupport.or.kr/images/article/prev01.gif" alt="처음 페이지로 이동">
                             </a>
-                            <a href="javascript:void(0);" class="on">1</a>
+                            <a class="on" aria-current="page">1</a>
                             <a href="/lay1/program/S1T27C28/front/board.do?sa=list&amp;bid=1&amp;sizePg=10&amp;pg=2">2</a>
                             <a href="/lay1/program/S1T27C28/front/board.do?sa=list&amp;bid=1&amp;sizePg=10&amp;pg=2" class="p_arrow02">
                                 <img src="https://www.childsupport.or.kr/images/article/next02.gif" alt="다음 페이지로 이동">

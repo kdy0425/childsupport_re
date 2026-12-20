@@ -70,9 +70,11 @@
 .main_content .main_visual .mv_item .more { margin-top:50px;display: inline-block;font-family: 'NanumSquareNeo';border-radius:14px;font-size:1.7rem;font-weight: 800;background: #FFFFFF; box-shadow: 0px 2px 20px rgba(35, 24, 21, 0.1);padding:17px 48px 17px 24px;background-position: right 24px center;background-repeat: no-repeat;background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 14L11 8.00013L5 2' stroke='%23828282' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");}
 
 .main_content .main_visual .slide_controls {margin-top:26px;display: flex;align-items: center;justify-content: center;gap:6px;position: relative;z-index: 2;}
-.main_content .main_visual .swiper-pagination {margin:0 10px;display: flex;align-items: center;justify-content: center;gap:8px;position: relative;z-index: 2;}
-.main_content .main_visual .swiper-pagination .swiper-pagination-bullet{width:6px;height:6px;background-color: #BDBDBD;border-radius: 10px;opacity: 1;transition: all 0.3s;}
-.main_content .main_visual .swiper-pagination .swiper-pagination-bullet.swiper-pagination-bullet-active{width: 60px;background-color: #FA5C00;}
+.main_content .main_visual .swiper-pagination {margin:0 4px;display: flex;align-items: center;justify-content: center;gap:0;position: relative;z-index: 2;}
+.main_content .main_visual .swiper-pagination .swiper-pagination-bullet{display:grid;place-items:center;flex:none;width:24px;height:24px;margin:0;background:transparent;opacity:1;transition:width 0.3s;}
+.main_content .main_visual .swiper-pagination .swiper-pagination-bullet::before{content:"";width:6px;height:6px;background:#BDBDBD;border-radius:10px;}
+.main_content .main_visual .swiper-pagination .swiper-pagination-bullet-active{width:60px;}
+.main_content .main_visual .swiper-pagination .swiper-pagination-bullet-active::before{width:100%;background:#FA5C00;}
 .main_content .main_visual .slide_controls > button {width:54px;height:54px;background-color: #fff;border:1px solid #E0E0E0;border-radius: 50%;display: flex;align-items: center;justify-content: center;cursor:pointer;}
 .main_content .main_visual .slide_controls > button:hover {border-color: #FA5C00;}
 
@@ -339,7 +341,7 @@ background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox=
 	.main_content .main_visual .mv_item .more {display: none;}
 
 	.main_content .main_visual .slide_controls {margin-top:12px;gap:6px;}
-	.main_content .main_visual .swiper-pagination {gap:6px;}
+	.main_content .main_visual .swiper-pagination .swiper-pagination-bullet{width:18px;height:24px;}
 	.main_content .main_visual .swiper-pagination .swiper-pagination-bullet.swiper-pagination-bullet-active{width: 32px;}
 	.main_content .main_visual .slide_controls > button {width:40px;height:40px;}
 	.main_content .main_visual .slide_controls > button svg{width: 12px;}

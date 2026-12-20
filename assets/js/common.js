@@ -1,6 +1,8 @@
 //디자인 셀렉트 — select.ss-select 만 SlimSelect 적용 (웹접근성: 숨긴 select 비포커스, ss-content aria-hidden·tabindex는 slimselect.js에서 처리)
 (function () {
   document.querySelectorAll('select.ss-select').forEach(function (selectEl) {
+    // 관련 기관은 기본 선택 상자의 선택값과 목록을 그대로 제공한다.
+    if (selectEl.closest('.ft_family.family_select')) return;
     const settings = {
       showSearch: false,
       allowDeselect: false,
@@ -12,6 +14,31 @@
   });
 })();
 
+
+// 서버에서 출력하는 게시판과 하위 메뉴의 현재 위치를 보조기기에 전달한다.
+(function () {
+  function markCurrentLinks() {
+    document.querySelectorAll('.aside_lnb a.active, .sub_tab .tab > li.on > a, .tabmenu02 a.active').forEach(function (link) {
+      if (!link.hasAttribute('aria-current')) {
+        link.setAttribute('aria-current', link.closest('.tabmenu02') ? 'true' : 'page');
+      }
+      if (!link.title) link.title = '선택됨';
+    });
+
+    document.querySelectorAll('#pagingWrap a.on').forEach(function (page) {
+      page.setAttribute('aria-current', 'page');
+      if (/^javascript:void\(0\);?$/i.test(page.getAttribute('href') || '')) {
+        page.removeAttribute('href');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', markCurrentLinks);
+  } else {
+    markCurrentLinks();
+  }
+})();
 
 //모바일 토글 검색용
 (function () {
@@ -1532,7 +1559,7 @@ function alert_popup(type, options) {
   }
 
   function gnbDesktop() {
-    return window.matchMedia('(min-width: 1201px)').matches;
+    return window.matchMedia('(min-width: 1241px)').matches;
   }
 
   var gnbCloseTimer = null;
@@ -1587,9 +1614,12 @@ function alert_popup(type, options) {
     });
   }
 
+  var restoringGnbFocus = false;
   function focusGnbTrigger() {
     if (gnbTriggerEl && document.contains(gnbTriggerEl)) {
+      restoringGnbFocus = true;
       gnbTriggerEl.focus();
+      restoringGnbFocus = false;
     }
   }
 
@@ -1617,6 +1647,8 @@ function alert_popup(type, options) {
       a.setAttribute('aria-expanded', 'false');
     });
     subLayer.classList.remove('is-open');
+    if (restoreFocus) focusGnbTrigger();
+    subLayer.inert = true;
     subLayer.classList.add('is-closing');
     onLayerFadeEnd(subLayer, function () {
       if (animationToken !== gnbAnimationToken || gnbOpen || !subLayer.classList.contains('is-closing')) {
@@ -1624,13 +1656,14 @@ function alert_popup(type, options) {
       }
       subLayer.classList.remove('is-closing');
       subLayer.setAttribute('hidden', '');
-      if (restoreFocus) focusGnbTrigger();
     });
   }
 
   function scheduleCloseGnb() {
     clearTimeout(gnbCloseTimer);
-    gnbCloseTimer = setTimeout(closeGnb, 180);
+    gnbCloseTimer = setTimeout(function () {
+      if (!subLayer.contains(document.activeElement)) closeGnb(false);
+    }, 180);
   }
 
   function openGnb(idx) {
@@ -1647,6 +1680,7 @@ function alert_popup(type, options) {
     if (!gnbOpen) {
       var animationToken = ++gnbAnimationToken;
       gnbOpen = true;
+      subLayer.inert = false;
       subLayer.removeAttribute('hidden');
       subLayer.classList.remove('is-closing');
       void subLayer.offsetWidth;
@@ -1740,6 +1774,49 @@ function alert_popup(type, options) {
     trapFocusWithin(e, searchLayer);
   }
 
+  // DOM에서 분리된 하위 메뉴를 각 상위 메뉴 바로 뒤의 탭 순서에 연결한다.
+  function moveGnbFocus(e, index, backwards) {
+    var link = gnbLinks[index];
+    if (!link) return;
+    openGnb(index);
+    var panel = document.getElementById('gnb_panel_' + index);
+    var edges = panel && getFocusEdges(panel);
+    var target = edges && (backwards ? edges.last : edges.first);
+    if (target || backwards) {
+      e.preventDefault();
+      (target || link).focus();
+    }
+  }
+
+  if (subLayer && headerEl && gnbLinks.length) {
+    var headerButtons = headerEl.querySelector('.hd_buttons');
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab' || e.defaultPrevented || !gnbDesktop() || searchOpen) return;
+      if (!headerEl.contains(e.target) && !subLayer.contains(e.target)) return;
+      var afterNav = headerButtons && getFocusEdges(headerButtons).first;
+      var index = gnbLinks.indexOf(e.target);
+      if (index >= 0) {
+        moveGnbFocus(e, e.shiftKey ? index - 1 : index, e.shiftKey);
+        return;
+      }
+      if (e.shiftKey && e.target === afterNav) {
+        moveGnbFocus(e, gnbLinks.length - 1, true);
+        return;
+      }
+      var panel = e.target.closest('[data-gnb-panel]');
+      if (!panel || !subLayer.contains(panel)) return;
+      var edges = getFocusEdges(panel);
+      var i = Number(panel.dataset.gnbPanel);
+      var target = null;
+      if (e.shiftKey && e.target === edges.first) target = gnbLinks[i];
+      if (!e.shiftKey && e.target === edges.last) target = gnbLinks[i + 1] || afterNav;
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      }
+    });
+  }
+
   function gnbArrowNav(e, link) {
     if (!gnbDesktop() || !nav) return;
     var i = gnbLinks.indexOf(link);
@@ -1823,7 +1900,7 @@ function alert_popup(type, options) {
 
   gnbLinks.forEach(function (link) {
     link.addEventListener('focus', function () {
-      if (!gnbDesktop()) return;
+      if (!gnbDesktop() || restoringGnbFocus) return;
       if (searchOpen) return;
       var idx = parseInt(link.getAttribute('data-gnb-index'), 10);
       if (!isNaN(idx)) openGnb(idx);
@@ -2330,7 +2407,7 @@ function ftFamilySwiperInit() {
 
     var mobileFamilySubmit = document.querySelector('.ft_family.family_select .select_submit button');
     if (mobileFamilySubmit && !mobileFamilySubmit.getAttribute('aria-label')) {
-      mobileFamilySubmit.setAttribute('aria-label', '관련 사이트 이동');
+      mobileFamilySubmit.setAttribute('aria-label', '관련 기관 이동 (새 창)');
     }
   }
 
@@ -2397,6 +2474,8 @@ if (typeof jQuery !== 'undefined') {
     if (!el) return;
     el.addEventListener('click', function (e) {
       e.preventDefault();
+      var firstLink = document.querySelector('#skip_to_container a[href]');
+      if (firstLink) firstLink.focus({ preventScroll: true });
       window.scrollTo({
         top: 0,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
