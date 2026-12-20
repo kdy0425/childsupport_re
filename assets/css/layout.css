@@ -139,13 +139,70 @@
 .ft_family .slide_controls button:hover{background-color: #f9f9f9;}
 .ft_family .slide_controls button + button{border-left:1px solid #E0E0E0;}
 .ft_family .swiper-slide{width: auto;}
-.ft_family .swiper-slide img{height:70px;}
+.ft_family .swiper-slide a{display:block;}
+.ft_family .swiper-slide img{display:block;height:70px;}
 .ft_family.family_select{display: flex;}
-.ft_family.family_select select{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border:1px solid #aaa;border-radius:8px;background-color:#fff;color:#222;font-size:1.6rem;}
+/* 관련 기관: 기본 select를 유지하고 기존 디자인을 적용한다. */
+.ft_family.family_select select{
+    --family-height:46px;
+    --family-padding:16px;
+    --family-radius:6px;
+    --picker-radius:5px;
+    flex:1 1 auto;min-width:0;height:var(--family-height);padding:0 40px 0 var(--family-padding);
+    font-size:1.5rem;letter-spacing:inherit;color:#222;background-color:#fff;
+    border:1px solid #e0e0e0;border-radius:var(--family-radius);cursor:pointer;
+    background-size:12px 12px;
+}
+@media (forced-colors:none){
+    .ft_family.family_select select{
+        appearance:none;background-repeat:no-repeat;background-position:right var(--family-padding) center;
+        background-image:url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 5L7.99987 11L14 5' stroke='%23828282' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+    }
+    .ft_family.family_select select:open{
+        border-color:#222;
+        background-image:url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M14 11L8.00013 5L2 11' stroke='%23828282' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+    }
+    /* 목록 스타일을 지원하지 않는 환경에서는 브라우저 기본 목록을 사용한다. */
+    @supports (appearance:base-select) and selector(select::picker(select)){
+        .ft_family.family_select select,
+        .ft_family.family_select select::picker(select){appearance:base-select;}
+        .ft_family.family_select select{align-items:center;}
+        .ft_family.family_select select::picker-icon,
+        .ft_family.family_select option::checkmark{display:none;}
+        /* 펼친 방향의 경계만 맞붙여 하나의 테두리로 표시한다. */
+        .ft_family.family_select select:open{
+            border-radius:var(--family-radius) var(--family-radius) 0 0;border-bottom-color:transparent;
+        }
+        .ft_family.family_select select::picker(select){
+            position-area:bottom span-right;position-try-order:normal;
+            width:anchor-size(width);max-height:min(226px,45vh);margin:-1px 0 0;
+            border:1px solid #222;border-top-color:transparent;background:#fff;
+            border-radius:0 0 var(--picker-radius) var(--picker-radius);
+        }
+        .ft_family.family_select select.opens-up:open{
+            border-radius:0 0 var(--family-radius) var(--family-radius);
+            border-bottom-color:#222;border-top-color:transparent;
+        }
+        .ft_family.family_select select.opens-up::picker(select){
+            position-area:top span-right;margin:0 0 -1px;
+            border-top-color:#222;border-bottom-color:transparent;
+            border-radius:var(--picker-radius) var(--picker-radius) 0 0;
+        }
+        .ft_family.family_select option{
+            min-height:var(--family-height);padding:13px var(--family-padding);align-items:flex-start;color:#222;cursor:pointer;
+        }
+        .ft_family.family_select option:hover{background:#f9f9f9;color:#555;}
+        .ft_family.family_select option:checked{background:#f1f1f1;color:#000;}
+        .ft_family.family_select option:focus-visible{outline-offset:-4px;}
+    }
+}
 .ft_family.family_select .select_submit{flex:0 0 auto;}
 @media screen and (min-width:1241px) {
     .ft_family.family_select{position: absolute;right:20px;top:0;width:320px;}
-    .ft_family.family_select select{height:54px;padding-left:20px;font-size:1.7rem;border-radius:10px;}
+    .ft_family.family_select select{
+        --family-height:54px;--family-padding:20px;--family-radius:10px;--picker-radius:10px;
+        font-size:1.7rem;background-size:16px 16px;
+    }
     html .ss-content .ss-list .ss-option{min-height: 54px;font-size:1.7rem;padding:13px 20px;}
     .ft_family.family_select .select_submit button{width:70px;height:54px;font-size:1.7rem;border-radius: 10px;}
 }
@@ -471,6 +528,29 @@ background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox=
     .en .hd_layer{top:63px;height:calc(100vh - 63px);}
 }
 
+
+/* 이미지 버튼의 실제 높이만큼 링크 초점 영역을 확보한다. */
+.sub_rn_wrap .btn_type2 a{display:inline-block;vertical-align:middle;}
+.sub_rn_wrap .btn_type2 a img{display:block;}
+
+/* 레이어 경계, 접이식 메뉴, 슬라이드 안에서 초점선이 잘리지 않도록 한다. */
+.hd_menu .gnb_menu_link:focus-visible,
+.mm_nav a:focus-visible,
+.sub_rn_wrap #aside a:focus-visible,
+.favorit_keyword .swiper-slide a:focus-visible,
+.ft_family .swiper-slide a:focus-visible,
+.ft_family .slide_controls button:focus-visible{
+    outline-offset:-4px;
+    box-shadow:inset 0 0 0 2px #fff;
+}
+.ft_family .slide_controls button:first-child:focus-visible{border-radius:24px 0 0 24px;}
+.ft_family .slide_controls button:last-child:focus-visible{border-radius:0 24px 24px 0;}
+
+/* 검색 버튼의 겹침과 인기 검색어 양 끝의 그라데이션으로부터 초점선을 보호한다. */
+.hd_search_inner form input:focus-visible,
+.main_search form input:focus-visible{position:relative;z-index:1;outline-offset:-4px;box-shadow:none;}
+.favorit_keyword .swiper-container:focus-within::before,
+.favorit_keyword .swiper-container:focus-within::after{visibility:hidden;}
 
 .pop_wrap{}
 .pop_wrap .divpop{position: relative;border:1px solid #E0E0E0;}

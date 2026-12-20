@@ -2332,6 +2332,8 @@ function ftFamilySwiperInit() {
     slidesPerView: 'auto',
     spaceBetween: 10,
     loop: true,
+    // 키보드 초점이 있는 로고가 loop 재정렬로 DOM에서 분리되지 않도록 한다.
+    a11y: { scrollOnFocus: false },
     autoplay: {
       delay: 3000,
       disableOnInteraction: false,
@@ -2354,15 +2356,30 @@ function ftFamilySwiperInit() {
   if (playBtn) playBtn.setAttribute('aria-label', '관련 사이트 자동재생 시작');
   $play.hide();
 
-  $pause.on('click', function () {
-    if (swiper.autoplay) swiper.autoplay.stop();
+  function pause() {
+    swiper.autoplay.stop();
     $pause.hide();
     $play.show();
+  }
+
+  $root.on('focusin', '.swiper-slide a', function () {
+    if (!this.matches(':focus-visible')) return;
+    pause();
+    swiper.el.scrollLeft = 0;
+    var bounds = swiper.el.getBoundingClientRect();
+    var logo = this.getBoundingClientRect();
+    if (logo.left >= bounds.left && logo.right <= bounds.right) return;
+    var index = swiper.slides.indexOf(this.closest('.swiper-slide'));
+    if (index >= 0) swiper.slideTo(index, 0);
+  });
+  $pause.on('click', function () {
+    pause();
+    $play.trigger('focus');
   });
   $play.on('click', function () {
-    if (swiper.autoplay) swiper.autoplay.start();
+    swiper.autoplay.start();
     $play.hide();
-    $pause.show();
+    $pause.show().trigger('focus');
   });
 }
 
@@ -2418,10 +2435,25 @@ function ftFamilySwiperInit() {
   }
 })();
 
-/** 푸터 관련사이트(모바일): 선택 후 이동 — 새 창 */
+/** 푸터 관련 기관: 기본 select로 선택 후 이동 버튼으로 새 창 열기 */
 (function () {
   var footer = document.getElementById('rn_footer');
   if (!footer) return;
+  var select = footer.querySelector('.ft_family.family_select select');
+  if (select && CSS.supports('selector(select::picker(select))')) {
+    // 운영 화면처럼 아래쪽 공간이 모자랄 때만 위로 펼친다.
+    function alignPicker(event) {
+      if (event.target !== select || !select.offsetHeight) return;
+      var rect = select.getBoundingClientRect();
+      var height = parseFloat(getComputedStyle(select, '::picker(select)').maxHeight);
+      var below = window.innerHeight - rect.bottom;
+      var zoom = rect.height / select.offsetHeight;
+      select.classList.toggle('opens-up', below <= height * zoom && rect.top > below);
+    }
+    select.addEventListener('pointerdown', alignPicker);
+    select.addEventListener('keydown', alignPicker);
+  }
+
   footer.addEventListener('click', function (e) {
     var btn = e.target.closest('.ft_family.family_select .select_submit button');
     if (!btn || !footer.contains(btn)) return;

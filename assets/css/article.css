@@ -27,7 +27,7 @@ input.inp8{width:95%;}
 
 .sch_box{margin-bottom:20px; padding:14px 0; background-color:#f5f5f5; border:1px solid #d6d6d6; text-align:center;}
 
-.t_option{overflow:hidden; margin-bottom:14px;}
+.t_option{display:flow-root; margin-bottom:14px;}
 .t_option p.hit{float:left; margin-top:12px; padding-left:7px; background:url(/images/article/hit_dot.gif) 0 6px no-repeat; color:#666666;}
 .t_option p.hit b{color:#000;}
 .t_option div{float:right;}
@@ -41,6 +41,8 @@ input.inp8{width:95%;}
 .list_style_1 td.left{padding-left:15px; text-align:left; }
 .list_style_1 td.qna{padding-left:15px;padding-right:15px; text-align:left; line-height:20px;}
 .list_style_1 td.lst{border-right:none;}
+.list_style_1 td.left > a,
+.list_style_1 td.qna a.question{display:inline-block;max-width:100%;vertical-align:middle;}
 .list_style_1 td.qna div.answer img{max-width:100%;height: auto !important;}
 .list_style_1 td.qna div.answer p strong{display:block; margin-bottom:6px;}
 .list_style_1 td.qna div.answer ul{margin-bottom:12px;}

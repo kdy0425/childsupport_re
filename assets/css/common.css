@@ -244,7 +244,8 @@ select{box-sizing: border-box !important;}
 .select_submit{margin-left:8px;}
 .select_submit button{height:46px;color:#222;border-radius: 6px;min-width:66px;padding:0 15px;font-size:1.5rem;font-weight: 700;background: #F5F5F5;border:0;}
 
-/* 만족도 조사 */
+/* 만족도 조사: 평가 링크의 초점선이 잘리지 않도록 플로트 영역의 높이만 확보한다. */
+#evaluation .eval_chk .gtb{display:flow-root;overflow:visible;}
 #evaluation .gtb input[type="radio"]{width:20px;height:20px;margin:4px;vertical-align:middle;}
 
 /* 포커스 */
@@ -257,6 +258,13 @@ select{box-sizing: border-box !important;}
   box-shadow:0 0 0 2px #fff, inset 0 0 0 2px #fff;
 }
 
+#skip_to_container a:focus-visible{outline-color:#fff;outline-offset:-5px;box-shadow:none;}
+
+/* 인접한 선택 탭과 페이지 링크 위로 초점선을 표시한다. */
+.tabmenu02 li a:focus-visible,
+.sub_tab li a:focus-visible,
+.sub_tab1 a:focus-visible,
+.paging span a:focus-visible{position:relative;z-index:2;}
 
 .to_top_wrap{position: relative;width: 100%;}
 #ToTop{position: absolute;z-index:100;left: calc(50% + 640px);right: auto;bottom:-330px;margin-left:0;display: block;border-radius: 50%;background: linear-gradient(180deg, #FF8418 0%, #ED4D28 100%);width:60px;height:60px;text-indent: -999em;overflow: hidden;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease, visibility 0s linear 0s;}
