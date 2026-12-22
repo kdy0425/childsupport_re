@@ -2502,15 +2502,15 @@ if (typeof jQuery !== 'undefined') {
     );
   }
   function bind() {
-    var el = document.getElementById('ToTop');
-    if (!el) return;
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      var firstLink = document.querySelector('#skip_to_container a[href]');
-      if (firstLink) firstLink.focus({ preventScroll: true });
-      window.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    document.querySelectorAll('#ToTop, #rn_footer .ft_to_top').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var firstLink = document.querySelector('#skip_to_container a[href]');
+        if (firstLink) firstLink.focus({ preventScroll: true });
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
       });
     });
   }
