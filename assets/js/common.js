@@ -2257,6 +2257,29 @@ function favoritKeywordEdgeFade(swiper) {
   $cont.toggleClass('end', t <= maxT + eps);
 }
 
+// 검색어가 있을 때만 삭제 버튼을 표시한다.
+(function () {
+  document.querySelectorAll('.search_field').forEach(function (field) {
+    var input = field.querySelector('input');
+    var clearButton = field.querySelector('.search_clear');
+    if (!input || !clearButton) return;
+
+    function syncClearButton() {
+      clearButton.hidden = !input.value;
+    }
+
+    input.addEventListener('input', syncClearButton);
+    input.addEventListener('change', syncClearButton);
+    window.addEventListener('pageshow', syncClearButton);
+    clearButton.addEventListener('click', function () {
+      input.value = '';
+      input.focus();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    syncClearButton();
+  });
+})();
+
 /** 인기 검색어 가로 슬라이드 (메인 .main_content / 헤더 #hd_search_layer 공통) */
 function favoritKeywordSwiperCreate(rootSelector) {
   if (typeof jQuery === 'undefined' || typeof Swiper === 'undefined') return null;
